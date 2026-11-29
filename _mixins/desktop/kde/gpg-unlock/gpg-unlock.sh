@@ -20,7 +20,9 @@ if ! passphrase="$(kwallet-query --read-password "$entry" --folder "$folder" "$w
   [ -z "$passphrase" ]; then
   echo "WARNING: No '$entry' password in the '$folder' folder of the '$wallet' wallet." >&2
   echo "WARNING: The GPG key stays locked until its passphrase is stored there." >&2
-  echo "WARNING: Store it with: kwallet-query --write-password $entry --folder $folder $wallet" >&2
+  # Spell out the system kwallet-query: the Nix build's --write-password exits 0 without
+  # storing anything, so following this hint with the one on PATH silently does nothing.
+  echo "WARNING: Store it with: /usr/bin/kwallet-query --write-password $entry --folder $folder $wallet" >&2
   exit 0
 fi
 
