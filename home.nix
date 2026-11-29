@@ -308,6 +308,7 @@ in
         just # Command runner
         image_optim # Image optimizer
         kakasi # Japanese Kanji to Kana converter
+        libjpeg_turbo # JPEG utilities, like jpegtran
         libtree # Tree output for ldd
         lix
         # Both provide a lua executable, so prefer the one matching the Lua version Hyprland embeds.
@@ -329,12 +330,15 @@ in
         nu_scripts # Nushell scripts
         nurl # Nix URL fetcher
         odiff # Image comparison tool
+        oxipng # Lossless PNG optimizer
         picard # Music tagger
+        poppler-utils # PDF utilities, like pdftotext and pdfimages
         #pipx # Python executable installer
         pre-commit # Git pre-commit hooks manager
         privilegedActivate # Activation steps that need root, run as home-manager-privileged
         probe-rs-tools # Debug probe tool
         python3Packages.python # Python
+        qpdf # PDF transformation tool
         rhash # Checksum utility
         rpiboot # Raspberry Pi bootloader utility
         rustup # Rust toolchain installer
