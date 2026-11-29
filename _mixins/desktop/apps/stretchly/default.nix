@@ -101,7 +101,12 @@
         # The Steam Deck still uses X11 in desktop mode by default, but I use the Wayland session.
         ExecStart = "-${lib.getExe pkgs.stretchly} --enable-features=UseOzonePlatform --ozone-platform=wayland --enable-features=WaylandLinuxDrmSyncobj";
         # KillSignal = "SIGKILL";
-        # KillMode = "control-group";
+        # Signal only the main process on stop, and let Electron tear down its own children.
+        # systemd's default control-group mode signals every process in the cgroup, and
+        # Chromium's helper processes abort on a signal they didn't expect from the browser
+        # process, so each stop or restart left a 10 MB SIGILL core dump behind. The leading
+        # dash on ExecStart hid it, since the unit never went on to fail.
+        KillMode = "mixed";
         Restart = "always";
         RestartSec = 10;
         TimeoutStartSec = 120;
