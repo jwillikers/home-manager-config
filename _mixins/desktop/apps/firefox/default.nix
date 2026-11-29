@@ -8,6 +8,11 @@ let
   flatpakRun = "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=firefox";
   firefoxExec = "${flatpakRun} --file-forwarding org.mozilla.firefox";
   desktopEntry = "org.mozilla.firefox.desktop";
+  # Claude Desktop's own entry inside the distrobox, then the launcher distrobox-export created on the host
+  claudeDesktopEntries = [
+    "com.anthropic.Claude.desktop"
+    "claude-com.anthropic.Claude.desktop"
+  ];
 in
 # Web browser
 {
@@ -71,14 +76,16 @@ in
       # Preserve the handlers that were already registered outside Home Manager.
       "x-scheme-handler/claude-cli" = [ "claude-code-url-handler.desktop" ];
       "x-scheme-handler/heroic" = [ "com.heroicgameslauncher.hgl.desktop" ];
-      # Claude Desktop (in the 'ubuntu' distrobox) registers this itself on launch,
+      # Claude Desktop (in the 'claude' distrobox) registers this itself on launch,
       # clobbering this file. Declaring it means the app finds itself already the
       # default and leaves the file alone.
-      "x-scheme-handler/claude" = [ "com.anthropic.Claude.desktop" ];
+      # The app checks with the container's xdg-mime, which only looks at the first entry, so list its own ID first.
+      # That ID only exists inside the container, so the host skips it for the launcher that distrobox-export created.
+      "x-scheme-handler/claude" = claudeDesktopEntries;
     };
     associations.added = {
       "x-scheme-handler/claude-cli" = [ "claude-code-url-handler.desktop" ];
-      "x-scheme-handler/claude" = [ "com.anthropic.Claude.desktop" ];
+      "x-scheme-handler/claude" = claudeDesktopEntries;
     };
   };
 
