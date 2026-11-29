@@ -39,6 +39,7 @@ in
     };
   };
   imports = [
+    ../kde/gpg-unlock
     ../kde/ksshaskpass
     ../kde/kwallet
     ./clipse

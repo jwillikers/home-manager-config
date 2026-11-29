@@ -7,6 +7,7 @@
 }:
 {
   imports = [
+    ./gpg-unlock
     ./ksshaskpass
     ./kwallet
     ./kwin
@@ -35,6 +36,27 @@
       "L+ ${config.xdg.configHome}/systemd/user/app-ibus@autostart.service - - - - /dev/null"
     ];
   };
+  # Plasma reaches graphical-session.target before it starts the Wayland compositor, so these
+  # generated autostart units race kwin and dump core with
+  # "Failed to create wl_display (No such file or directory)".
+  # xdg-desktop-autostart.target is itself ordered after plasma-workspace.target, but the units
+  # it wants are not, and WantedBy doesn't order anything, so each one needs its own drop-in.
+  xdg.configFile = builtins.listToAttrs (
+    map
+      (unit: {
+        name = "systemd/user/${unit}.d/after-plasma-workspace.conf";
+        value.text = ''
+          [Unit]
+          After=plasma-workspace.target
+        '';
+      })
+      [
+        "app-org.kde.discover.notifier@autostart.service"
+        "app-org.kde.kalendarac@autostart.service"
+        "app-org.kde.kdeconnect.daemon@autostart.service"
+        "app-org.kde.plasma\\x2dfallback\\x2dsession\\x2drestore@autostart.service"
+      ]
+  );
   # wayland.systemd.target = "plasma-wayland-session.target";
   xdg.portal = {
     config = {

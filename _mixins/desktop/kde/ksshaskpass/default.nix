@@ -22,6 +22,10 @@
       "ksshaskpass" = {
         Unit = {
           Description = "Add the SSH key to the SSH agent";
+          # Only order after the kwallet handoff, never pull it in.
+          # pam_kwallet_init's socket works once per login, so a Wants here would start it
+          # again on every restart of this unit, such as during a home-manager switch,
+          # and fail on the spent socket.
           After = [
             "graphical-session.target"
             "ssh-agent.service"
@@ -37,15 +41,6 @@
             "graphical-session.target"
             "ssh-agent.service"
           ];
-          # Unlocking kwallet only works once per login, so don't fail to add the SSH key when it can't run again.
-          Wants =
-            lib.optionals (desktop == "kde") [
-              "plasma-kwallet-pam.service"
-              "plasma-polkit-agent.service"
-            ]
-            ++ lib.optionals (desktop == "hyprland") [
-              "plasma-kwallet-pam.service"
-            ];
         };
 
         Service = {
