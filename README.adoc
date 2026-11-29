@@ -233,12 +233,31 @@ Leave this step out to keep the passphrase prompt instead.
 ====
 
 .. Write the passphrase to the `gpg` entry of the wallet's `Passwords` folder.
-The passphrase is read from standard input.
+The passphrase is read from standard input, with no prompt shown, so type it and press kbd:[Enter].
++
+[IMPORTANT]
+====
+Use the system `kwallet-query` at `/usr/bin/kwallet-query` for this, not the one from Nix.
+The Nix build's `--write-password` exits 0 without storing anything, so the entry silently never appears.
+Reading works with either, so only this step needs the full path.
+`kwalletmanager5` can't add the entry either, since it's a KDE Frameworks 5 interface talking to a Frameworks 6 daemon.
+====
 +
 [,sh]
 ----
-kwallet-query --write-password gpg --folder Passwords kdewallet
+/usr/bin/kwallet-query --write-password gpg --folder Passwords kdewallet
 ----
++
+[TIP]
+====
+To type the passphrase into a graphical prompt instead of a terminal, pipe `kdialog` into the same command.
+This also keeps the passphrase out of the shell history.
+
+[,sh]
+----
+kdialog --password "GPG key passphrase" | /usr/bin/kwallet-query --write-password gpg --folder Passwords kdewallet
+----
+====
 
 .. Unlock the key without waiting for the next login.
 +
