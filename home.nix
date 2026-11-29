@@ -799,7 +799,12 @@ in
     #   };
     # };
     gpg-agent = {
+      # Keep the passphrase gpg-unlock presets at login cached for the rest of the session.
+      # The default two hour cap would lock the key again partway through the day,
+      # since nothing presets it a second time.
+      defaultCacheTtl = 86400;
       enable = true;
+      maxCacheTtl = 86400;
     };
   };
 

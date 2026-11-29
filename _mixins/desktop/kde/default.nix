@@ -7,6 +7,7 @@
 }:
 {
   imports = [
+    ./gpg-unlock
     ./ksshaskpass
     ./kwallet
     ./kwin

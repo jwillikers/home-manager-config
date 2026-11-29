@@ -217,6 +217,51 @@ A warning about the `input` group means that this step is still pending.
 A `Pausing Stretchly breaks since nobody is using the computer.` line with no `Watching` lines before it means the same thing.
 ====
 
+. Store the GPG key's passphrase in kwallet so that the key is unlocked at login.
++
+[IMPORTANT]
+====
+KWallet no longer ships a pinentry, so nothing unlocks the GPG key on its own.
+The `gpg-unlock` service reads the passphrase from kwallet, which `pam_kwallet_init` already unlocked with the login password, and presets it against every secret key in the agent's cache.
+Without this step the key stays locked, so the first commit or decryption of each session prompts for the passphrase.
+====
++
+[NOTE]
+====
+This leaves the GPG key as well protected as the login password, since the passphrase sits in the wallet that the login password opens.
+Leave this step out to keep the passphrase prompt instead.
+====
+
+.. Write the passphrase to the `gpg` entry of the wallet's `Passwords` folder.
+The passphrase is read from standard input.
++
+[,sh]
+----
+kwallet-query --write-password gpg --folder Passwords kdewallet
+----
+
+.. Unlock the key without waiting for the next login.
++
+[,sh]
+----
+systemctl --user restart gpg-unlock.service
+----
+
+.. Verify that the key was unlocked.
+There should be one `Unlocked the GPG key` line per secret key.
++
+[,sh]
+----
+journalctl --user --unit gpg-unlock.service --grep Unlocked
+----
+
+.. Verify that signing no longer asks for the passphrase.
++
+[,sh]
+----
+echo test | gpg --clearsign --output /dev/null
+----
+
 . Configure Nextcloud access for Ludusavi game save synchronization.
 .. Create Nextcloud accounts on https://cloud.jwillikers.io[my Nextcloud instance] for `jordan` and `deck`.
 .. Create the directory `ludusavi-backup` under the `jordan` account on Nextcloud and share it with the `deck` user.
