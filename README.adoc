@@ -163,16 +163,24 @@ cat ~/.ssh/id_ed25519.pub
 
 .. Upload that public SSH key to the Forgejo user's SSH keys.
 
-. Add your user to the `input` group to allow Stretchly to properly detect idle time.
+. Add your user to the `input` group so that Stretchly can detect idle time.
++
+[IMPORTANT]
+====
+This step is required on every machine which runs Stretchly.
+The `input-idle-monitor` service watches every input device directly, which needs read and write access to `/dev/input/event*`.
+Those devices belong to the `input` group, so a user outside that group sees no input at all.
+Once the idle threshold passes, 10 minutes by default and 15 on the Steam Deck, `stretchly-inhibit` concludes that nobody is around and pauses breaks for good.
+====
 
-.. On Fedora Atomic, the _input_ group does not exist in the `/etc/group`, so it must be added.
+.. On Fedora Atomic, the _input_ group does not exist in `/etc/group`, so it must be added.
 +
 [,sh]
 ----
 echo $(getent group input) | sudo tee --append /etc/group
 ----
 
-.. Add your user to the `input` group to allow Stretchly to properly detect idle time.
+.. Add your user to the `input` group.
 +
 [,sh]
 ----
@@ -180,6 +188,34 @@ sudo usermod --append --group input $USER
 ----
 
 .. Log out and back in for the group change to take effect.
+
+.. Verify that the group membership applied.
++
+[,sh]
+----
+id -nG | grep --word-regexp input
+----
+
+.. Verify that `input-idle-monitor` can read the input devices.
+There should be one `Watching /dev/input/event*` line per device.
++
+[,sh]
+----
+journalctl --user --unit stretchly-inhibit.service --grep Watching
+----
++
+[NOTE]
+====
+If breaks are stuck paused, check this service for the reason it last paused them.
+
+[,sh]
+----
+journalctl --user --unit stretchly-inhibit.service --since today
+----
+
+A warning about the `input` group means that this step is still pending.
+A `Pausing Stretchly breaks since nobody is using the computer.` line with no `Watching` lines before it means the same thing.
+====
 
 . Configure Nextcloud access for Ludusavi game save synchronization.
 .. Create Nextcloud accounts on https://cloud.jwillikers.io[my Nextcloud instance] for `jordan` and `deck`.
@@ -365,6 +401,70 @@ Be sure to enable flake support when prompted.
 ----
 curl -sSf -L https://install.lix.systems/lix | sh -s -- install
 ----
++
+[IMPORTANT]
+====
+On SELinux-enabled systems, the Nix daemon's units have to be relabeled before systemd can load them.
+Store paths are created as `default_t`, which systemd, running as `init_t`, isn't allowed to read.
+The units are reported as `bad`, the socket fails with `Result: resources`, and every command which needs the daemon fails.
+
+[,sh]
+----
+error: could not connect to any lix socket (tried /nix/var/nix/daemon-socket/socket)
+----
+
+The policy already maps these paths to the right labels, so `restorecon` is all it takes.
+Relabeling only the unit files isn't enough, though.
+The daemon runs as `init_t`, so it also needs to execute `bin/nix` as `bin_t`
+and read its libraries as `lib_t`.
+Stopping at the units leaves the socket binding while every connection to it is reset,
+and the denial for that looks like this.
+
+[,sh]
+----
+avc:  denied  { execute } for  pid=85330 comm="(nix-daemon)" name="nix" tclass=file
+----
+
+Relabel the whole store.
+Don't try to narrow this down to the daemon's closure with `nix-store --query --requisites`,
+because every Nix command needs the very daemon which is broken,
+even as root, so there's no way to ask Nix what to relabel.
+Relabeling takes a few minutes on a large store,
+and has to be run again after every Lix update, since each one creates new store paths.
+
+[,sh]
+----
+sudo restorecon -R /nix
+sudo systemctl daemon-reload
+sudo systemctl restart nix-daemon.socket
+----
+
+If the socket then fails to start with `Address already in use`, systemd was unable to remove the
+socket left behind by the previous daemon, which shows up as a denied `unlink` on a `sock_file`.
+Delete it and start the unit again.
+
+[,sh]
+----
+sudo rm --force /nix/var/nix/daemon-socket/socket
+sudo systemctl start nix-daemon.socket
+----
+
+Don't try to avoid the relabeling by aliasing `/nix` to `/usr` with `semanage fcontext --equal`.
+The policy already ships rules for the Nix store and the daemon socket, among others.
+
+[,subs="verbatim"]
+----
+/nix/store/[^/]+/lib/systemd/system(/.*)?  system_u:object_r:systemd_unit_file_t:s0
+/nix/store/[^/]+/s?bin(/.*)?               system_u:object_r:bin_t:s0
+/nix/var/nix/daemon-socket(/.*)?           system_u:object_r:var_run_t:s0
+----
+
+The alias is applied before the context is matched, so it stops every one of those rules
+from matching and labels the whole tree as though it were `/usr`.
+The units end up `lib_t` rather than `systemd_unit_file_t`, which does still load,
+but the daemon socket ends up `usr_t` rather than `var_run_t`,
+which systemd is not allowed to remove, so the socket can never be recreated.
+====
 
 . Create the `ccache` directory for Nix.
 I configure Nix to use `ccache` to cache compiler outputs to speed up rebuilds.
