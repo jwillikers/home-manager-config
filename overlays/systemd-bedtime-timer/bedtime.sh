@@ -82,6 +82,12 @@ while :; do
     sleep 240 # 4 minutes
     notify_users "60 seconds until bedtime"
     sleep 60 # 1 minute
+    # Bedtime can end while warning, since the timer fires as late as three minutes before it ends.
+    # Suspending then would put the machine to sleep just after it was time to get up.
+    if ! is_bedtime; then
+      notify_status "Bedtime ended while warning. Exiting."
+      exit 0
+    fi
     close_notifications
     systemctl suspend
   else
