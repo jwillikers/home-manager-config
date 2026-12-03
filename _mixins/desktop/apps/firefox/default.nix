@@ -1,12 +1,16 @@
 {
+  hostname,
   lib,
   ...
 }:
 let
-  # Firefox is installed as a system Flatpak, so launch it through Flatpak.
+  # Firefox is a system Flatpak on the Steam Deck and part of the base image everywhere else.
+  useFlatpak = hostname == "steamdeck";
+  # Launch the Flatpak through Flatpak.
   # --file-forwarding lets the sandbox open local files passed on the command line.
   flatpakRun = "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=firefox";
   firefoxExec = "${flatpakRun} --file-forwarding org.mozilla.firefox";
+  # The Flatpak and Fedora's package both use this desktop file ID.
   desktopEntry = "org.mozilla.firefox.desktop";
   # Claude Desktop's own entry inside the distrobox, then the launcher distrobox-export created on the host
   claudeDesktopEntries = [
@@ -23,7 +27,7 @@ in
   # launching Firefox just opens its store page instead of the browser.
   # $XDG_DATA_HOME is searched before every XDG_DATA_DIRS entry, so writing the same file ID
   # here shadows the stub in turn and restores a working launcher.
-  xdg.desktopEntries."org.mozilla.firefox" = {
+  xdg.desktopEntries."org.mozilla.firefox" = lib.mkIf useFlatpak {
     name = "Firefox";
     genericName = "Web Browser";
     exec = "${firefoxExec} @@u %u @@";
@@ -89,6 +93,8 @@ in
     };
   };
 
-  # $BROWSER takes a command, not a desktop file ID, so point it at the Flatpak launcher.
-  home.sessionVariables.BROWSER = lib.mkDefault "${flatpakRun} org.mozilla.firefox";
+  # $BROWSER takes a command, not a desktop file ID.
+  home.sessionVariables.BROWSER = lib.mkDefault (
+    if useFlatpak then "${flatpakRun} org.mozilla.firefox" else "/usr/bin/firefox"
+  );
 }

@@ -764,8 +764,8 @@ sudo systemctl restart non-nixos-gpu.service
 
 . Log out and back in for certain environment variable changes to take effect.
 
-. On a new machine, log in to GOG in Heroic once so that comet can connect, then run `systemctl --user restart comet.service`.
-The comet service refreshes the tokens itself whenever it starts, so Heroic doesn't need to be opened again.
+. On a new machine, run `comet-login` once to log in to GOG in a web browser so that comet can connect.
+The comet service refreshes the tokens itself whenever it starts, so this only needs to be repeated if GOG rejects the saved login.
 
 === Gaming
 
