@@ -764,7 +764,8 @@ sudo systemctl restart non-nixos-gpu.service
 
 . Log out and back in for certain environment variable changes to take effect.
 
-. After installation, open Lutris and log in to GOG so that comet can connect.
+. On a new machine, log in to GOG in Heroic once so that comet can connect, then run `systemctl --user restart comet.service`.
+The comet service refreshes the tokens itself whenever it starts, so Heroic doesn't need to be opened again.
 
 === Gaming
 
