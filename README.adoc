@@ -546,19 +546,19 @@ Elsewhere, this is the `jordan` user.
 ./etc/nix/nix.conf
 [,ini]
 ----
-allowed-users = root <username>
-trusted-users = root <username>
+extra-allowed-users = <username>
+extra-trusted-users = <username>
 extra-sandbox-paths = /nix/var/cache/ccache
 ----
 +
 [IMPORTANT]
 ====
-Keep `root` in both lists.
-`trusted-users` defaults to `root` and `allowed-users` defaults to `*`,
-and setting either one replaces the default rather than adding to it.
+Use the `extra-` prefixed forms, which append to a list setting instead of replacing it.
+A plain assignment overrides the previous value, and `trusted-users` defaults to `root`.
 
-Dropping `root` leaves it unable to connect to the daemon,
-which breaks every Nix command run as root, `upgrade-lix.sh` among them.
+Assigning `trusted-users = <username>` therefore drops `root`,
+leaving it unable to connect to the daemon.
+That breaks every Nix command run as root, `upgrade-lix.sh` among them.
 The daemon rejects the connection and closes it,
 which the client reports as a bare `Connection reset by peer`.
 
@@ -829,8 +829,50 @@ The `nix.package` option is fine to set, since Home Manager only uses it to gene
 `nix.conf` and does not add it to the profile.
 
 The script runs as root and its verification step talks to the daemon,
-so `root` has to be listed in `trusted-users` in `/etc/nix/nix.conf`.
+so `root` has to remain in `trusted-users` in `/etc/nix/nix.conf`.
 See the access-control note in the installation steps above.
+
+After upgrading, reload systemd and restart the daemon socket.
+
+[,sh]
+----
+sudo systemctl daemon-reload
+sudo systemctl restart nix-daemon.socket
+----
+
+[IMPORTANT]
+====
+Restart `nix-daemon.socket`, not `nix-daemon.service`.
+The two declare `Conflicts` on each other, since the service is the standalone daemon,
+so starting the service stops socket activation.
+====
++
+[NOTE]
+====
+The reload is required because `/etc/systemd/system/nix-daemon.{service,socket}` are symlinks into
+`/nix/var/nix/profiles/default`.
+An upgrade changes the unit contents without changing the symlink paths,
+so systemd does not notice and `NeedDaemonReload` stays `no`,
+leaving the running socket loaded from the previous version's definition.
+
+Skipping it leaves the daemon unreachable for every user.
+2.96.0, for instance, added `FileDescriptorName=legacy-combined` to the socket and dispatches on that
+name, so a socket still loaded from a 2.95.x definition passes the default `connection` instead and
+the daemon rejects the connection.
+
+[,sh]
+----
+nix-daemon[854848]: error: unsupported daemon protocol connection
+----
+
+Clients see only `Connection reset by peer`, so check the journal to tell this apart from the
+access-control failure described above.
+
+[,sh]
+----
+journalctl -u 'nix-daemon@*' --since '-15min'
+----
+====
 
 Verify the upgrade took effect.
 The reported version should match the version passed to the script.
