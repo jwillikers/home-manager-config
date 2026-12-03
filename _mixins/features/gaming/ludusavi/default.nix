@@ -35,7 +35,6 @@ lib.mkIf (lib.elem hostname installOn) {
         # Use ~/.nix-profile/bin/heroic-ludusavi-wrapper.sh as the wrapper command in Heroic Games Launcher game config settings.
         name = "heroic-ludusavi-wrapper.sh";
         runtimeInputs = [ pkgs.ludusavi ];
-        # To use this script, it's necessary to add a bunch of Flatpak filesystem overrides for the Heroic Games Launcher Flatpak.
         text = ''
           ludusavi --config "$HOME/.config/ludusavi" wrap --force --infer heroic --no-force-cloud-conflict --gui -- "$@"
         '';

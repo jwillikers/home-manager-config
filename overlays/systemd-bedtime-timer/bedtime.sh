@@ -27,21 +27,52 @@ notify_status() {
   fi
 }
 
+# The warning shown to each user, by user ID, so that it can be replaced and closed.
+# The machine suspends before anyone can dismiss a warning, and the timer starts this service again
+# after every resume, so without replacing and closing them a night of warnings piles up unread by morning.
+declare -A notifications=()
+
+# Run a command on a user's session bus.
 # This runs as a system service, which has no session bus of its own.
-# Send the notification to the session bus of every logged-in user instead.
+run_on_session_bus() {
+  local user=$1 bus=$2
+  shift 2
+  runuser --user "$user" -- "$(command -v env)" DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" "$@"
+}
+
+# Warn every logged-in user, replacing the warning sent to them earlier.
 # Notifications are best-effort and must never prevent suspending.
 notify_users() {
-  local notify_send env bus uid user
-  notify_send=$(command -v notify-send)
-  env=$(command -v env)
+  local bus uid user id
   for bus in /run/user/*/bus; do
     [ -S "$bus" ] || continue
     uid=$(basename "$(dirname "$bus")")
     user=$(id --name --user "$uid") || continue
-    runuser --user "$user" -- "$env" DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
-      "$notify_send" --app-name=bedtime --urgency=critical --expire-time=30000 "$1" || true
+    # Transient notifications aren't kept in the notification history.
+    id=$(run_on_session_bus "$user" "$bus" notify-send \
+      --app-name=bedtime --urgency=critical --expire-time=30000 \
+      --transient --replace-id="${notifications[$uid]:-0}" --print-id "$1") || continue
+    notifications[$uid]=$id
   done
 }
+
+# Close the warnings, which are stale once the machine suspends or bedtime ends.
+close_notifications() {
+  local bus uid user
+  for uid in "${!notifications[@]}"; do
+    bus=/run/user/$uid/bus
+    user=$(id --name --user "$uid" 2>/dev/null) || continue
+    if [ -S "$bus" ]; then
+      run_on_session_bus "$user" "$bus" busctl --user call \
+        org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications \
+        CloseNotification u "${notifications[$uid]}" >/dev/null || true
+    fi
+    unset "notifications[$uid]"
+  done
+}
+
+# Never leave a warning behind, even when this service is stopped mid-warning.
+trap close_notifications EXIT
 
 # Run only while it is bedtime, otherwise exit.
 while :; do
@@ -51,6 +82,13 @@ while :; do
     sleep 240 # 4 minutes
     notify_users "60 seconds until bedtime"
     sleep 60 # 1 minute
+    # Bedtime can end while warning, since the timer fires as late as three minutes before it ends.
+    # Suspending then would put the machine to sleep just after it was time to get up.
+    if ! is_bedtime; then
+      notify_status "Bedtime ended while warning. Exiting."
+      exit 0
+    fi
+    close_notifications
     systemctl suspend
   else
     notify_status "It is not bedtime. Exiting."
