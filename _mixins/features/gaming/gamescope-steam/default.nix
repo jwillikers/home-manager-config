@@ -24,8 +24,16 @@ in
 lib.mkIf (lib.elem hostname installOn) {
   home = {
     file = {
-      "${config.xdg.dataHome}/applications/steam-big-picture-mode.desktop".source =
-        ./steam-big-picture-mode.desktop;
+      "${config.xdg.dataHome}/applications/steam-big-picture-mode.desktop" = {
+        source = ./steam-big-picture-mode.desktop;
+        # Also place the shortcut on the desktop, where it used to be an unmanaged copy that drifted
+        # from this one. Plasma won't launch a symlinked desktop file, so copy it like the exit script.
+        onChange = ''
+          cat ${config.xdg.dataHome}/applications/steam-big-picture-mode.desktop \
+            > ${config.home.homeDirectory}/Desktop/steam-big-picture-mode.desktop
+          chmod +x ${config.home.homeDirectory}/Desktop/steam-big-picture-mode.desktop
+        '';
+      };
       # Right-click this script and select "Add to Steam" to add it as a shortcut in Steam.
       # The script is installed to ~/.config/gamescope-steam/exit-steam-big-picture-mode.sh.
       "${config.xdg.configHome}/gamescope-steam/exit-steam-big-picture-mode_source.sh" = {
