@@ -546,10 +546,27 @@ Elsewhere, this is the `jordan` user.
 ./etc/nix/nix.conf
 [,ini]
 ----
-allowed-users = <username>
-trusted-users = <username>
+allowed-users = root <username>
+trusted-users = root <username>
 extra-sandbox-paths = /nix/var/cache/ccache
 ----
++
+[IMPORTANT]
+====
+Keep `root` in both lists.
+`trusted-users` defaults to `root` and `allowed-users` defaults to `*`,
+and setting either one replaces the default rather than adding to it.
+
+Dropping `root` leaves it unable to connect to the daemon,
+which breaks every Nix command run as root, `upgrade-lix.sh` among them.
+The daemon rejects the connection and closes it,
+which the client reports as a bare `Connection reset by peer`.
+
+[,sh]
+----
+error: cannot open connection to remote store 'daemon': error: read failed: Connection reset by peer
+----
+====
 +
 [NOTE]
 ====
@@ -810,6 +827,10 @@ so the version in use is the one pinned by this flake's `nixpkgs` rather than th
 and every `home-manager switch` silently reverts the upgrade.
 The `nix.package` option is fine to set, since Home Manager only uses it to generate and validate
 `nix.conf` and does not add it to the profile.
+
+The script runs as root and its verification step talks to the daemon,
+so `root` has to be listed in `trusted-users` in `/etc/nix/nix.conf`.
+See the access-control note in the installation steps above.
 
 Verify the upgrade took effect.
 The reported version should match the version passed to the script.
