@@ -87,6 +87,9 @@
       Slice = "background.slice";
       Restart = "no";
     };
-    # todo Install?
+    # Nothing else starts the handoff on Hyprland, so have the session start it once at login.
+    Install = {
+      WantedBy = [ config.wayland.systemd.target ];
+    };
   };
 }
