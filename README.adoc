@@ -546,10 +546,34 @@ Elsewhere, this is the `jordan` user.
 ./etc/nix/nix.conf
 [,ini]
 ----
-allowed-users = <username>
-trusted-users = <username>
+extra-allowed-users = <username>
+extra-trusted-users = <username>
 extra-sandbox-paths = /nix/var/cache/ccache
 ----
++
+[IMPORTANT]
+====
+Use the `extra-` prefixed forms, which append to a list setting instead of replacing it.
+A plain assignment overrides the previous value, and `trusted-users` defaults to `root`.
+
+Assigning `trusted-users = <username>` therefore drops `root`,
+leaving it unable to connect to the daemon.
+That breaks every Nix command run as root, `upgrade-lix.sh` among them.
+The daemon rejects the connection and closes it,
+which the client reports as a bare `Connection reset by peer`.
+
+[,sh]
+----
+error: cannot open connection to remote store 'daemon': error: read failed: Connection reset by peer
+----
+====
++
+[NOTE]
+====
+These settings are read by the daemon from `/etc/nix/nix.conf`, so they belong here and not in
+Home Manager's `nix.settings`.
+`trusted-users` in particular is ignored from a user's `nix.conf`, since a user may not grant itself trust.
+====
 
 . Restart the Nix daemon.
 +
@@ -771,6 +795,100 @@ The comet service refreshes the tokens itself whenever it starts, so this only n
 
 . Open the Heroic Games Launcher and add `~/.nix-profile/bin/heroic-ludusavi-wrapper.sh` as the wrapper command in game config settings.
 This must be done per game for any already installed games after changing the global setting.
+
+== Upgrading Lix
+
+Lix is installed on the system, not by Home Manager.
+The system install is what bootstraps Home Manager in the first place and what runs `nix-daemon.service`,
+so it can't be replaced by a package in `home.packages` or by a flake input.
+Upgrade it with the `upgrade-lix.sh` script for the target version.
+
+[,sh]
+----
+curl -sSf -L "https://git.lix.systems/lix-project/lix/raw/tag/2.96.0/misc/upgrade-lix.sh" \
+  | sudo env PATH=/nix/var/nix/profiles/default/bin:/usr/bin bash -s -- 2.96.0
+----
+
+[IMPORTANT]
+====
+`PATH` has to be set explicitly, and it has to point at `/nix/var/nix/profiles/default/bin`.
+
+The script bootstraps the upgrade by running whichever `nix` it finds on `PATH`.
+Root doesn't have one by default, because `sudo` resets `PATH` to its `secure_path`,
+which doesn't include the Nix profile, and `/etc/profile.d/nix.sh` only applies to login shells.
+
+Don't reach for `sudo --preserve-env=PATH` to solve that.
+That hands root the *user's* `PATH`, so the upgrade is bootstrapped by whatever `nix` the user profile provides
+rather than the system install being upgraded.
+====
+
+Don't install `lix` through `home.packages`.
+A `nix` in `~/.nix-profile/bin` shadows `/nix/var/nix/profiles/default/bin/nix` on `PATH`,
+so the version in use is the one pinned by this flake's `nixpkgs` rather than the one just installed,
+and every `home-manager switch` silently reverts the upgrade.
+The `nix.package` option is fine to set, since Home Manager only uses it to generate and validate
+`nix.conf` and does not add it to the profile.
+
+The script runs as root and its verification step talks to the daemon,
+so `root` has to remain in `trusted-users` in `/etc/nix/nix.conf`.
+See the access-control note in the installation steps above.
+
+After upgrading, reload systemd and restart the daemon socket.
+
+[,sh]
+----
+sudo systemctl daemon-reload
+sudo systemctl restart nix-daemon.socket
+----
+
+[IMPORTANT]
+====
+Restart `nix-daemon.socket`, not `nix-daemon.service`.
+The two declare `Conflicts` on each other, since the service is the standalone daemon,
+so starting the service stops socket activation.
+====
++
+[NOTE]
+====
+The reload is required because `/etc/systemd/system/nix-daemon.{service,socket}` are symlinks into
+`/nix/var/nix/profiles/default`.
+An upgrade changes the unit contents without changing the symlink paths,
+so systemd does not notice and `NeedDaemonReload` stays `no`,
+leaving the running socket loaded from the previous version's definition.
+
+Skipping it leaves the daemon unreachable for every user.
+2.96.0, for instance, added `FileDescriptorName=legacy-combined` to the socket and dispatches on that
+name, so a socket still loaded from a 2.95.x definition passes the default `connection` instead and
+the daemon rejects the connection.
+
+[,sh]
+----
+nix-daemon[854848]: error: unsupported daemon protocol connection
+----
+
+Clients see only `Connection reset by peer`, so check the journal to tell this apart from the
+access-control failure described above.
+
+[,sh]
+----
+journalctl -u 'nix-daemon@*' --since '-15min'
+----
+====
+
+Verify the upgrade took effect.
+The reported version should match the version passed to the script.
+
+[,sh]
+----
+nix --version
+----
+
+[NOTE]
+====
+On SELinux-enabled systems, every Lix upgrade creates new store paths,
+so the store has to be relabeled again afterwards.
+See the relabeling instructions in the Lix installation step above.
+====
 
 == Todo
 

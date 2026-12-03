@@ -305,7 +305,6 @@ in
         kakasi # Japanese Kanji to Kana converter
         libjpeg_turbo # JPEG utilities, like jpegtran
         libtree # Tree output for ldd
-        lix
         # Both provide a lua executable, so prefer the one matching the Lua version Hyprland embeds.
         (lib.hiPrio lua5_5) # Lua programming language
         luajit # Just-in-time compiler for Lua, used for KOReader
@@ -434,26 +433,23 @@ in
 
     # package = pkgs.nixVersions.latest;
     package = pkgs.lix;
-    # A lot of these should instead to be managed system-wide, right?
+    # Only settings which the daemon honors from a user's nix.conf belong here.
+    # auto-optimise-store, extra-sandbox-paths, extra-trusted-public-keys, and
+    # trusted-users are read by the daemon from /etc/nix/nix.conf, where they are
+    # already set, so setting them here is redundant at best.
+    # trusted-users is outright ignored from a user's nix.conf, since a user may
+    # not grant itself trust.
     settings = {
       accept-flake-config = true;
-      auto-optimise-store = true;
       # Don't use the temp directory as that requires a lot of RAM.
       build-dir = "/var/tmp/nix-daemon";
       max-jobs = 1;
       # On x86_64 for emulation.
       # todo: Set this only if/then.
       extra-platforms = "aarch64-linux";
-      extra-sandbox-paths = [ "/nix/var/cache/ccache" ];
-      extra-trusted-public-keys = [ "cache.lix.systems:aBnZUw8zA7H35Cz2RyKFVs3H4PlGTLawyY5KRbvJR8o=" ];
-      # extra-trusted-substituters = [ "https://cache.lix.systems" ];
       experimental-features = [
         "nix-command"
         "flakes"
-      ];
-      trusted-users = [
-        "root"
-        "${username}"
       ];
       # Avoid unwanted garbage collection when using nix-direnv
       keep-outputs = true;
