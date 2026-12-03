@@ -17,11 +17,9 @@ let
     "com.github.geigi.cozy" # Audiobook player
     "com.github.keriew.augustus" # Open source re-implementation of the Caesar III game engine with changes to gameplay
     "com.github.tchx84.Flatseal" # Flatpak permissions manager
-    # "com.heroicgameslauncher.hgl" # Heroic Games Launcher
     "com.nextcloud.desktopclient.nextcloud" # File sync service
     "com.play0ad.zeroad" # 0 A.D. is a real-time strategy (RTS) game of ancient warfare, like Age of Empires II
     "com.usebottles.bottles"
-    "org.freedesktop.Platform.VulkanLayer.gamescope//23.08" # For Heroic Games Launcher
     "org.freedesktop.Platform.VulkanLayer.gamescope//24.08" # For Bottles
     "org.freedesktop.Platform.VulkanLayer.gamescope//25.08"
     "org.freedesktop.Platform.VulkanLayer.MangoHud//24.08" # For Bottles
@@ -167,13 +165,6 @@ let
       # Override permissions for Bottles to access the Steam installation.
       # todo Only run this if the Bottles flatpak is being installed and the Steam package is being installed.
       ensure_flatpak_filesystems com.usebottles.bottles xdg-data/Steam
-      # Override permissions for Heroic Games Launcher to permit access to Ludusavi.
-      ensure_flatpak_filesystems com.heroicgameslauncher.hgl \
-        '~/.config/ludusavi' \
-        '~/.config/rclone:ro' \
-        '~/.nix-profile/bin/heroic-ludusavi-wrapper.sh' \
-        '~/ludusavi-backup' \
-        /nix/store
 
       echo "Applying the desktop theme to Flatpaks"
       COLOR_SCHEME=$(${lib.getExe pkgs.dconf} read /org/gnome/desktop/interface/color-scheme | sed -e "s/'//g")
