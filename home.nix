@@ -51,7 +51,6 @@ let
     # "org.keepassxc.KeePassXC"
     "org.libreoffice.LibreOffice" # Office software suite
     "org.luanti.luanti" # Block-based sandbox game platform, like Minecraft
-    "org.mozilla.firefox" # Web browser
     "org.mozilla.thunderbird_esr" # Email client
     "org.raspberrypi.rpi-imager" # Raspberry Pi imaging tool
     "org.thonny.Thonny" # Python IDE
@@ -59,6 +58,10 @@ let
     "one.flipperzero.qFlipper" # FlipperZero desktop application
     "page.kramo.Sly"
     "us.zoom.Zoom" # Meetings
+  ]
+  # The other systems include Firefox in their base image.
+  ++ lib.optionals (hostname == "steamdeck") [
+    "org.mozilla.firefox" # Web browser
   ];
   udevPackages = [
     pkgs.nrf-udev
