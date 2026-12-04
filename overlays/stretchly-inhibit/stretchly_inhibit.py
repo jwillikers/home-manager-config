@@ -575,7 +575,8 @@ class Inhibitor:
         def process_id(sender: str) -> int | None:
             try:
                 return int(bus.send_and_get_reply(message_bus.GetConnectionUnixProcessID(sender), timeout=1).body[0])
-            except Exception as error:
+            # The lookup is best-effort, so any failure only means the process can't be identified.
+            except Exception as error:  # noqa: BLE001
                 log.debug("Failed to get the process ID of %s: %s", sender, error)
                 return None
 
@@ -586,7 +587,8 @@ class Inhibitor:
             while True:
                 if monitor.handle(connection.receive()):
                     events.put(None)
-        except Exception as error:
+        # Report any failure, since an exception would otherwise end this thread silently.
+        except Exception as error:  # noqa: BLE001
             events.put(f"Monitoring the session bus failed: {error!r}")
 
     def watch_gamepads(self, events: Events) -> None:
