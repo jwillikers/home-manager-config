@@ -20,6 +20,7 @@ in
       # slurp
     ];
     pointerCursor = {
+      enable = true;
       hyprcursor.enable = true;
       # todo Pick out a nicer cursor.
       # name = "dark/default";
@@ -230,10 +231,7 @@ in
     extraPortals = [
       pkgs.xdg-desktop-portal
       pkgs.xdg-desktop-portal-gtk
-      # https://github.com/Misterio77/nix-config/blob/36f76f9a4e6dd45c692755858a248c26883184f5/home/gabriel/features/desktop/hyprland/default.nix#L40
-      (pkgs.xdg-desktop-portal-hyprland.override {
-        hyprland = config.wayland.windowManager.hyprland.package;
-      })
+      pkgs.xdg-desktop-portal-hyprland
     ];
     xdgOpenUsePortal = true;
   };

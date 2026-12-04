@@ -21,7 +21,7 @@
     };
     flake-utils.url = "github:numtide/flake-utils";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     media-juggler = {
@@ -60,7 +60,7 @@
       # url = "git+file:///home/jordan/Projects/nix-secrets";
       flake = false;
     };
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Add nixpkgs-unstable here so that it is part of the generated registries.json file
     nixpkgs-unstable.url = "github:NixOS/nixpkgs";
     pre-commit-hooks = {
@@ -119,7 +119,7 @@
         overlays = import ./overlays { inherit inputs; };
         overlaysList = [
           chapterz.overlays.chapterz
-          m4b-tool.overlay
+          media-juggler.overlays.m4b-tool
           private-nixpkgs.overlays.private-nixpkgs
           # overlays.gcr
           overlays.efficient-compression-tool

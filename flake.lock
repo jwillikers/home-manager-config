@@ -19,11 +19,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795283885,
-        "narHash": "sha256-ZYPz2iCQOzdKOWvrT0Q/fMBZTc/BFCWZyUp4/HaRTN4=",
+        "lastModified": 1796311436,
+        "narHash": "sha256-8ozECCyjMmWvM0fhmDPvNn4FHi77dGVbHa0ZYlslyCA=",
         "owner": "jwillikers",
         "repo": "chapterz",
-        "rev": "178f97dd28dd710c078bb7267520ce94d5969d10",
+        "rev": "29b3903115c52841794dfe8c3af8cd63eecbda09",
         "type": "github"
       },
       "original": {
@@ -129,16 +129,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794943722,
-        "narHash": "sha256-Qkh6uNyMsic61gfyOO8VXnC+HEBdti6Xe2kKiMf66O0=",
+        "lastModified": 1796067365,
+        "narHash": "sha256-GMsuhRbsixRg99kZt8tELXirgzTHQw5YYjYPiJDjjvE=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "5643e73425b85ac359ba2aaf83deae8ce1cd7968",
+        "rev": "475da2fb56cd614867ca5609822d0423463df245",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "ref": "release-26.05",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -191,11 +191,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795283112,
-        "narHash": "sha256-XCeU1v6PfXHLO1Cws3Rkxp70PCWVuakIPV0Z7YqpqKc=",
+        "lastModified": 1796342688,
+        "narHash": "sha256-n3/HfRB8+HXwGxtBUMeCN5y5Ign0q/n0MWGyq2XJmSE=",
         "owner": "jwillikers",
         "repo": "media-juggler",
-        "rev": "1a52f1a9856eb5f96ec5d2554df9561f05e3c33a",
+        "rev": "d0e206c165c4b39d34ee3df33ca0487b3d7f0351",
         "type": "github"
       },
       "original": {
@@ -257,11 +257,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795282435,
-        "narHash": "sha256-KEgTKHUq6smvof/riIkYRVGU584XZLIYN50dR8E5WhU=",
+        "lastModified": 1796306160,
+        "narHash": "sha256-aoLG4MJgBD6AY8FjxJu3wLgAqh4Q5CMpxKO0iPD05ag=",
         "owner": "jwillikers",
         "repo": "nix-update-scripts",
-        "rev": "c6eaea6bcc2a1c7da6a34d79596b6eeef00f21dc",
+        "rev": "b180d361e261a8d1a638e3398426ccb6b6b6442d",
         "type": "github"
       },
       "original": {
@@ -305,16 +305,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795137884,
-        "narHash": "sha256-iKXCN36qYfBni+3nH4vAd98/kshoIsPB2S9mYWhma30=",
+        "lastModified": 1796208495,
+        "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ab5c18fdedfc8f9bbc9d773f10a540790e2787a7",
+        "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }

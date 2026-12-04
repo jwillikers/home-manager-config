@@ -676,6 +676,8 @@ in
     nix-index-database.comma.enable = true;
     nushell = {
       enable = true;
+      # Keep the behavior from before Home Manager 26.11 changed the default.
+      loadSessionVariables = false;
       # todo Use in 25.05
       # plugins = with pkgs.nushellPlugins; [
       #   formats
