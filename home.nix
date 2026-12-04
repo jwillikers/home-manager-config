@@ -309,7 +309,6 @@ in
         (lib.hiPrio lua5_5) # Lua programming language
         luajit # Just-in-time compiler for Lua, used for KOReader
         m4b-tool # Audiobook merging, splitting, and chapters tool
-        minio-client # S3-compatible object storage client
         mumble # Voice chat
         mupdf-headless # PDF utility
         net-snmp # SNMP manager tools
