@@ -209,6 +209,18 @@
                     package: "${pkgs.lib.getExe pkgs.nix-update} ${package} --build --flake --version branch"
                   ) (builtins.attrNames (removeAttrs packages [ "udev-rules" ]))
                 )}
+                # nix-update can't find releases in an apt repository, so look up the newest version for it.
+                let claude_desktop_version = (
+                  http get --raw https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages
+                  | decode utf-8
+                  | split row "\n\n"
+                  | where ($it | str contains "Package: claude-desktop\n")
+                  | parse --regex '(?m)^Version: (?<version>\S+)$'
+                  | get version
+                  | sort --natural
+                  | last
+                )
+                ${pkgs.lib.getExe pkgs.nix-update} claude-desktop --build --flake --version $claude_desktop_version
                 ${pkgs.lib.getExe treefmtEval.config.build.wrapper}
               ''
             );
@@ -251,6 +263,8 @@
           default = homeConfigurations."jordan@5350precision".activationPackage;
           inherit homeConfigurations;
         }
+        # Exposed so that nix-update can update it with --flake.
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") { inherit (pkgs) claude-desktop; }
         // packages;
       }
     );
