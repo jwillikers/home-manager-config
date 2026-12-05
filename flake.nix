@@ -264,7 +264,7 @@
           inherit homeConfigurations;
         }
         # Exposed so that nix-update can update it with --flake.
-        // pkgs.lib.optionalAttrs (system == "x86_64-linux") { inherit (pkgs) claude-desktop; }
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") { inherit (pkgs) claude-desktop; }
         // packages;
       }
     );
