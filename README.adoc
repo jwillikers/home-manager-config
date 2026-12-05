@@ -696,7 +696,7 @@ Elsewhere::
 +
 [,sh]
 ----
-nix develop --command home-manager --flake .#$(id --user --name)@$(hostname --short) switch -b backup
+nix develop --command home-manager --flake .#$(id --user --name)@$(uname -n | cut -d. -f1) switch -b backup
 ----
 
 [TIP]
@@ -707,7 +707,7 @@ To skip these steps, set the `HM_SKIP_PRIVILEGED` environment variable when swit
 
 [,sh]
 ----
-HM_SKIP_PRIVILEGED=1 nix develop --command home-manager --flake .#$(id --user --name)@$(hostname --short) switch -b backup
+HM_SKIP_PRIVILEGED=1 nix develop --command home-manager --flake .#$(id --user --name)@$(uname -n | cut -d. -f1) switch -b backup
 ----
 
 Afterwards, run the privileged steps on their own from an interactive terminal.

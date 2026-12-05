@@ -35,7 +35,7 @@ format:
 alias s := switch
 
 switch:
-    home-manager --flake ".#"$(id --name --user)@$(hostname --short) switch
+    home-manager --flake ".#"$(id --name --user)@$(uname -n | cut -d. -f1) switch
 
 alias u := update
 alias up := update
