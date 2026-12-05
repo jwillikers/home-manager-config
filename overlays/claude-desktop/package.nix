@@ -4,6 +4,8 @@
   at-spi2-core,
   autoPatchelfHook,
   cairo,
+  # Extra flags for Electron, e.g. --password-store=kwallet6.
+  commandLineArgs ? "",
   cups,
   dbus,
   dpkg,
@@ -151,7 +153,8 @@ stdenv.mkDerivation (finalAttrs: {
     makeWrapper $out/lib/claude-desktop/claude-desktop $out/bin/claude-desktop \
       "''${gappsWrapperArgs[@]}" \
       --prefix PATH : ${lib.makeBinPath [ xdg-utils ]} \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath finalAttrs.runtimeDependencies}
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath finalAttrs.runtimeDependencies} \
+      ${lib.optionalString (commandLineArgs != "") "--add-flags ${lib.escapeShellArg commandLineArgs}"}
   '';
 
   meta = {
