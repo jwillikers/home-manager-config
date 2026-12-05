@@ -350,16 +350,6 @@ in
             "24"
           ];
         }
-        # Hyprland comes from Nix and links against a different Mesa than the host's.
-        # Sharing ~/.cache/mesa_shader_cache with host Mesa lets one version resize the
-        # cache index while the other has it mmap'd, crashing Hyprland with SIGBUS in
-        # disk_cache_has_key. Keep a separate cache for Hyprland and the apps it launches.
-        {
-          _args = [
-            "MESA_SHADER_CACHE_DIR"
-            "${config.xdg.cacheHome}/mesa_shader_cache_nix"
-          ];
-        }
       ];
 
       gesture = [
