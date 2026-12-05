@@ -8,6 +8,25 @@
     enable = true;
     systemdTarget = "hyprland-session.target";
   };
+  # The upstream unit is a oneshot that runs `clipse -listen`, which forks a
+  # background listener and exits.
+  # When the compositor restarts, the listener dies with the old Wayland socket
+  # and systemd never notices, leaving the unit "active (exited)" with nothing
+  # recording history.
+  # Run the listener in the foreground so systemd can supervise and restart it.
+  systemd.user.services.clipse = {
+    Unit = {
+      After = [ "hyprland-session.target" ];
+      PartOf = [ "hyprland-session.target" ];
+    };
+    Service = {
+      Type = lib.mkForce "simple";
+      RemainAfterExit = lib.mkForce false;
+      ExecStart = lib.mkForce "${lib.getExe pkgs.clipse} -listen-shell";
+      Restart = "always";
+      RestartSec = 2;
+    };
+  };
   wayland.windowManager.hyprland.settings = {
     # exec-once = [
     #   "${lib.getExe pkgs.clipse} -listen"
