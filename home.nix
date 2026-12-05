@@ -111,6 +111,13 @@ let
           fi
         done
       done
+
+      # Nixpkgs' Steam runtime environment, used by the steam and heroic packages, bind mounts /etc/zoneinfo into its sandbox.
+      # That only exists on NixOS, so bubblewrap fails to start them on SteamOS and Fedora without it.
+      if [ ! -e /etc/zoneinfo ] && [ -d /usr/share/zoneinfo ]; then
+        echo "Linking /etc/zoneinfo to /usr/share/zoneinfo"
+        run "$escalation_program" ln --symbolic --no-target-directory /usr/share/zoneinfo /etc/zoneinfo
+      fi
     ''
     + lib.optionalString (hostname == "steamdeck") ''
       echo "Installing the system bedtime timer"
