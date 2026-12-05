@@ -796,6 +796,16 @@ The comet service refreshes the tokens itself whenever it starts, so this only n
 . Open the Heroic Games Launcher and add `~/.nix-profile/bin/heroic-ludusavi-wrapper.sh` as the wrapper command in game config settings.
 This must be done per game for any already installed games after changing the global setting.
 
+. The Nix packages for Heroic and Steam bind mount `/etc/zoneinfo` into their sandbox, which only exists on NixOS.
+Without it, they fail to start with the error `bwrap: Can't find source path /etc/zoneinfo: No such file or directory`.
+The privileged activation steps create `/etc/zoneinfo` as a symlink to `/usr/share/zoneinfo` when it's missing.
+To create it by hand, run the following command.
++
+[,sh]
+----
+sudo ln --symbolic --no-target-directory /usr/share/zoneinfo /etc/zoneinfo
+----
+
 == Upgrading Lix
 
 Lix is installed on the system, not by Home Manager.
