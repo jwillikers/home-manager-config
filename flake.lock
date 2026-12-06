@@ -191,11 +191,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796348550,
-        "narHash": "sha256-rpxG6MwFoKRxexpfkFXn/db4aaecxhm9gcum7GhlCng=",
+        "lastModified": 1796574453,
+        "narHash": "sha256-eDeqfhD+u8LPgzV34wpAvDSS+x4ZHKkVQMrqlY0nN5g=",
         "owner": "jwillikers",
         "repo": "media-juggler",
-        "rev": "c09fee29a212eb097b2d245d6f0e77ea90035b7c",
+        "rev": "3aa20ce8d06288b738f9a8b5f358584335a099d5",
         "type": "github"
       },
       "original": {
