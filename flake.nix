@@ -125,6 +125,7 @@
           overlays.efficient-compression-tool
           overlays.heroic
           overlays.packages
+          overlays.picard
           overlays.stretchly
           overlays.unstablePackages
           overlays.vscode
