@@ -3,6 +3,24 @@
   pkgs,
   ...
 }:
+let
+  # On Wayland, `clipse -listen` spawns these two detached watchers and exits,
+  # while `clipse -listen-shell` only prints a hint and exits.
+  # Run the watchers in the foreground and exit when either one dies, so systemd restarts both.
+  clipse-listener = pkgs.writeShellApplication {
+    name = "clipse-listener";
+    runtimeInputs = [
+      pkgs.clipse
+      pkgs.wl-clipboard
+    ];
+    text = ''
+      wl-paste --type image/png --watch clipse --wl-store &
+      wl-paste --type text --watch clipse --wl-store &
+      wait -n
+      exit 1
+    '';
+  };
+in
 {
   services.clipse = {
     enable = true;
@@ -22,7 +40,7 @@
     Service = {
       Type = lib.mkForce "simple";
       RemainAfterExit = lib.mkForce false;
-      ExecStart = lib.mkForce "${lib.getExe pkgs.clipse} -listen-shell";
+      ExecStart = lib.mkForce (lib.getExe clipse-listener);
       Restart = "always";
       RestartSec = 2;
     };
