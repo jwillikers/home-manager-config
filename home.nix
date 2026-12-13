@@ -75,6 +75,11 @@ let
   ++ lib.optionals (hostname == "steamdeck") [
     packages.steam-deck-auto-disable-steam-controller
   ];
+  # Disable WiFi power saving, which causes the Precision 5350's WiFi to constantly reconnect.
+  wifiPowersaveConf = pkgs.writeText "wifi-powersave.conf" ''
+    [connection]
+    wifi.powersave = 2
+  '';
   # Activation steps that need root.
   # These run as part of activation unless HM_SKIP_PRIVILEGED is set and can also be run on their own.
   privilegedActivate = pkgs.writeShellScriptBin "home-manager-privileged" (
@@ -117,6 +122,14 @@ let
       if [ ! -e /etc/zoneinfo ] && [ -d /usr/share/zoneinfo ]; then
         echo "Linking /etc/zoneinfo to /usr/share/zoneinfo"
         run "$escalation_program" ln --symbolic --no-target-directory /usr/share/zoneinfo /etc/zoneinfo
+      fi
+    ''
+    + lib.optionalString (hostname == "precision5350") ''
+      echo "Disabling WiFi power saving"
+      if ! cmp --silent ${wifiPowersaveConf} /etc/NetworkManager/conf.d/wifi-powersave.conf; then
+        run "$escalation_program" install -D --mode=0644 --no-target-directory ${wifiPowersaveConf} /etc/NetworkManager/conf.d/wifi-powersave.conf
+        # This doesn't interrupt active connections, which pick up the setting the next time they are activated.
+        run "$escalation_program" /usr/bin/nmcli general reload conf
       fi
     ''
     + lib.optionalString (hostname == "steamdeck") ''
