@@ -320,6 +320,7 @@ in
         # gptfdisk
         # h # Modern Unix autojump for git projects
         julia # Julia programming language
+        immich-cli # Immich photo server command-line client
         just # Command runner
         image_optim # Image optimizer
         kakasi # Japanese Kanji to Kana converter

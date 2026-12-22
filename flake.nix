@@ -261,7 +261,7 @@
         formatter = treefmtEval.config.build.wrapper;
         # inherit packages;
         packages = {
-          default = homeConfigurations."jordan@5350precision".activationPackage;
+          default = homeConfigurations."jordan@precision5350".activationPackage;
           inherit homeConfigurations;
         }
         # Exposed so that nix-update can update it with --flake.
