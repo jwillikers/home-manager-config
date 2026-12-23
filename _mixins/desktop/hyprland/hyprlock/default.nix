@@ -1,24 +1,16 @@
 {
-  config,
-  lib,
   pkgs,
   ...
 }:
-let
-  monitor = (builtins.elemAt config.wayland.windowManager.hyprland.settings.monitor 0).output;
-  # monitor = builtins.elemAt (builtins.elemAt config.wayland.windowManager.hyprland.settings.monitor 0)
-  #   .output;
-in
 {
   programs.hyprlock = {
     enable = true;
+    # Hyprlock must be installed on the system, which Wayblue does.
     # Mixing /etc/pam.d/login from Fedora with PAM modules from Nix breaks things.
     # PAM unable to dlopen(/nix/store/.../lib/security/pam_fprintd.so)
-    # Hyprlock must be installed from source
     package = pkgs.runCommandLocal "empty" { } "mkdir $out";
     settings = {
       general = {
-        grace = 5;
         hide_cursor = true;
         immediate_render = true;
       };
@@ -33,14 +25,15 @@ in
           "inputField, 1, 1, easeoutback"
         ];
       };
+      # Leave the monitor empty to show widgets on every monitor.
+      # Otherwise, there's no password field when the external monitor is disconnected.
       background = {
+        monitor = "";
         path = "/usr/share/backgrounds/default-dark.jxl";
         blur_passes = 4;
       };
       input-field = {
-        inherit monitor;
-        #   font_color = "rgb(${lib.removePrefix "#" config.colorscheme.colors.on_surface})";
-        # font_family = config.fontProfiles.regular.name;
+        monitor = "";
 
         position = "0, 20%";
         halign = "center";
@@ -51,32 +44,19 @@ in
         inner_color = "rgba(00000000)";
         check_color = "rgba(00000000)";
         fail_color = "rgba(00000000)";
+        # The default is black, which is unreadable without the filling.
+        font_color = "rgb(ffffff)";
+        fade_on_empty = false;
       };
       label = {
-        inherit monitor;
+        monitor = "";
         text = "$TIME";
-        # color = "rgb(${lib.removePrefix "#" config.colorscheme.colors.on_surface})";
-        # font_family = config.fontProfiles.regular.name;
         font_size = "180";
 
         position = "0, 0";
         halign = "center";
         valign = "center";
       };
-    };
-  };
-
-  wayland.windowManager.hyprland = {
-    settings = {
-      bind =
-        let
-          hyprlock = lib.getExe config.programs.hyprlock.package;
-        in
-        [
-          # L?
-          "SUPER,backspace,exec,${hyprlock} --immediate"
-          # "SUPER,XF86Calculator,exec,${hyprlock} --immediate"
-        ];
     };
   };
 }

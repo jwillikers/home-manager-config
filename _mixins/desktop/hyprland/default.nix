@@ -51,12 +51,11 @@ in
     ./hypridle
     ./hyprland-config
     ./hyprland-qt-support
-    # ./hyprlock
+    ./hyprlock
     ./hyprpaper
     ./hyprpolkitagent
     ./kitty
     ./opentabletdriver
-    ./swaylock
     # ./tumbler
     ./waybar
     ./wofi
