@@ -9,7 +9,7 @@
     enable = true;
     settings =
       let
-        isLocked = "${lib.getBin pkgs.procps}/bin/pgrep swaylock";
+        isLocked = "${lib.getBin pkgs.procps}/bin/pgrep -x hyprlock";
         isDischarging = "${lib.getExe pkgs.gnugrep} Discharging /sys/class/power_supply/BAT{0,1}/status -q";
         # Hyprland's config is Lua, so hyprctl dispatch takes Lua dispatchers.
         dpms =
@@ -18,10 +18,8 @@
       in
       {
         general = {
-          # lock_cmd = "if ! ${isLocked}; then ${lib.getExe config.programs.swaylock.package}; fi";
-          # Due to issues between Nix and system PAM, the system executable of swaylock has to be used.
-          # This will probably become hyprlock when it's in Fedora again.
-          lock_cmd = "if ! ${isLocked}; then /usr/bin/swaylock; fi";
+          # Due to issues between Nix and system PAM, the system executable of hyprlock has to be used.
+          lock_cmd = "if ! ${isLocked}; then /usr/bin/hyprlock; fi";
           before_sleep_cmd = "loginctl lock-session";
           # Stretchly handles idle time and suspend itself with natural breaks and pauseForSuspendOrLock.
           # Don't reset it here, since that ends any break that's in progress.
