@@ -135,6 +135,11 @@ in
             };
           };
           misc = {
+            # Let Hyprland wake the screens on input itself instead of relying on hypridle's on-resume.
+            # When an application releases an idle inhibitor while the screens are off, hypridle recreates its
+            # idle notifications, losing the pending resume event, and the screens stay off.
+            key_press_enables_dpms = true;
+            mouse_move_enables_dpms = true;
             vrr = 3;
           };
           render = {
